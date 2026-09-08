@@ -1,0 +1,50 @@
+CREATE TABLE utilisateurs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    motDePasse VARCHAR(12) NOT NULL,
+    role VARCHAR(10) DEFAULT 'utilisateur' NOT NULL;
+    date_creation DATE DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE trajets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  utilisateur_id INT NOT NULL,
+  transport_id INT NOT NULL,
+  point_depart TEXT NOT NULL,
+  point_arrivee TEXT NOT NULL,
+  distance_km FLOAT NOT NULL,
+  duree_min INT NOT NULL,
+  date_trajet DATE DEFAULT CURRENT_DATE,
+
+  CONSTRAINT fk_utilisateur_trajet FOREIGN KEY (utilisateur_id)
+    REFERENCES utilisateurs(id)
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_transport_trajet FOREIGN KEY (transport_id)
+    REFERENCES transports(id)
+    ON DELETE RESTRICT
+);
+
+
+CREATE TABLE transports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nom VARCHAR(100) NOT NULL,
+  emission_co2_par_km FLOAT NOT NULL,
+  description TEXT
+);
+
+CREATE TABLE emissionTrajet (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  trajet_id INT NOT NULL,
+  transport_id INT NOT NULL,
+  co2_grammes FLOAT NOT NULL,
+
+  CONSTRAINT fk_trajet_emission FOREIGN KEY (trajet_id)
+    REFERENCES trajets(id)
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_transport_emission FOREIGN KEY (transport_id)
+    REFERENCES transports(id)
+    ON DELETE CASCADE
+);
